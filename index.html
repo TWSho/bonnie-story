@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title data-i18n="pageTitle">ボボへのメッセージ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" aria-label="ページ内移動" data-i18n-aria="navAria">
+  <a href="#timeline" data-sec="timeline" data-i18n="navTimeline">タイムライン</a>
+  <a href="#letter" data-sec="letter" data-i18n="navLetter">手紙</a>
+  <a href="#dm" data-sec="dm" data-i18n="navDm">DM</a>
+  <button type="button" class="nav-lang" id="langToggle"></button>
+</nav>
+<div class="progress" id="progress" hidden>
+  <a class="here" id="here" href="#letter" aria-label="いま読んでいるところ(タップで目次へ)" data-i18n-aria="hereAria">
+    <span class="here-ch" id="hereCh"></span><span class="here-sub" id="hereSub"></span>
+  </a>
+  <span class="progress-bar" id="progressBar"></span>
+</div>
+
+<header class="hero" id="top">
+  <h1 data-i18n="heroTitle">ボボ</h1>
+  <p data-i18n="heroLead">たくさんの思い出を、ありがとう</p>
+</header>
+
+<main>
+  <section id="timeline" class="sec">
+    <h2 class="sec-title" data-i18n="navTimeline">タイムライン</h2>
+    <div class="tl-bar">
+      <p class="sec-lead" id="tlLead">出会いから、いままで。画面の真ん中まで来ると、自動で開きます。</p>
+      <button type="button" id="autoToggle" class="switch" role="switch" aria-checked="true">
+        <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        <span class="switch-label" data-i18n="autoLabel">自動で開く</span>
+      </button>
+    </div>
+    <div id="timelineRoot"></div>
+  </section>
+
+  <section id="letter" class="sec">
+    <h2 class="sec-title" data-i18n="navLetter">手紙</h2>
+    <div id="letterRoot" class="letter"></div>
+  </section>
+
+  <section id="dm" class="sec">
+    <h2 class="sec-title" data-i18n="navDm">DM</h2>
+    <p class="sec-lead" data-i18n="dmLead">二人のやり取りを見返せるページです。</p>
+    <div id="dmRoot" class="dm-list"></div>
+  </section>
+</main>
+
+<footer class="footer"><p data-i18n="footer">翔より</p></footer>
+
+<dialog id="vpnDialog" class="modal" aria-labelledby="vpnTitle">
+  <form method="dialog" class="modal-body" id="vpnForm">
+    <h3 id="vpnTitle" data-i18n="vpnTitle">開く前に確認です</h3>
+    <p data-i18n="vpnBody">このページはVPNに接続した端末でのみ開けます。VPNに接続していますか?</p>
+    <p class="modal-sub" data-i18n="vpnSub">未接続のまま開くと表示されません。VPNに接続してから、もう一度ボタンを押してください。</p>
+    <div class="modal-actions">
+      <button type="button" id="vpnCancel" class="btn btn-quiet" data-i18n="cancel">キャンセル</button>
+      <button type="button" id="vpnOpen" class="btn btn-main" data-i18n="vpnOpen">接続済み・開く</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="passDialog" class="modal" aria-labelledby="passTitle">
+  <form class="modal-body" id="passForm" autocomplete="off">
+    <h3 id="passTitle" data-i18n="passTitle">合言葉を入れてください</h3>
+    <p class="modal-sub" data-i18n="passHint"></p>
+    <label class="pass-field">
+      <span class="sr" data-i18n="passLabel">合言葉</span>
+      <input type="password" id="passInput" class="pass-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="passErr">
+    </label>
+    <p class="pass-err" id="passErr" role="alert"></p>
+    <div class="modal-actions">
+      <button type="button" id="passCancel" class="btn btn-quiet" data-i18n="cancel">キャンセル</button>
+      <button type="submit" id="passOpen" class="btn btn-main" data-i18n="passOpen">開く</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="langDialog" class="modal" aria-labelledby="langHintTitle">
+  <div class="modal-body">
+    <h3 id="langHintTitle">この手紙は中文で読むのがおすすめです</h3>
+    <p lang="zh-Hant-HK">這封信建議用繁體中文閱讀。</p>
+    <p class="modal-sub">右上のボタンから、いつでも日本語と中文を切り替えられます。</p>
+    <div class="modal-actions">
+      <button type="button" id="langHintNo" class="btn btn-quiet">日本語のまま読む</button>
+      <button type="button" id="langHintYes" class="btn btn-main" lang="zh-Hant-HK">切換到中文</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="data/timeline.js"></script>
+<script src="data/chats.js"></script>
+<script src="data/photos.js"></script>
+<script src="data/letter.js"></script>
+<script src="data/timeline.zh-HK.js"></script>
+<script src="data/letter.zh-HK.js"></script>
+<script src="data/secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
