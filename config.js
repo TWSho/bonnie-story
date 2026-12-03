@@ -1,7 +1,7 @@
 /* 設定値はここだけ。DMサイトのURLを本物に差し替える。label/desc は文字列か { ja, 'zh-HK' } */
 window.CONFIG = {
   dmSites: [
-    { id: 'instagram', label: 'Instagram DM', desc: { ja: '二人のDMを、あの頃のまま見返せます', 'zh-HK': '原原本本地重溫我們當時的 DM' }, url: 'https://example.invalid/instagram/' },
-    { id: 'picpet', label: 'PICPET', desc: { ja: 'PICPETのルームを、そのまま見返せます', 'zh-HK': '原原本本地重溫 PICPET 的房間' }, url: 'https://example.invalid/picpet/' }
+    { id: 'instagram', label: 'Instagram DM', desc: { ja: '二人のDMを、あの頃のまま見返せます', 'zh-HK': '原原本本地重溫我們當時的 DM' }, url: 'http://mini.local/insta/site/#boni' },
+    { id: 'picpet', label: 'PICPET', desc: { ja: 'PICPETのルームを、そのまま見返せます', 'zh-HK': '原原本本地重溫 PICPET 的房間' }, url: 'http://mini.local/picpet/#wz4h1o' }
   ]
 };

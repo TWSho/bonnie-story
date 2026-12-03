@@ -305,7 +305,7 @@
   }
 
   /* 拡大表示 */
-  var viewer = null;
+  var viewer = null, unlockTimer = null;
   function openViewer(items, index, title) {
     if (!viewer) {
       var dlg = el('dialog', 'viewer');
@@ -334,14 +334,70 @@
         if (e.key === 'ArrowLeft') viewer.go(-1);
         if (e.key === 'ArrowRight') viewer.go(1);
       });
-      var sx = null;
-      stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      /* 横スワイプで前後、縦スワイプ(上下どちらでも)で閉じる */
+      var sx = null, sy = null, st = 0, axis = null, dy = 0;
+      function item() { return stage.firstChild; }
+      function drag(y) {
+        var it = item(); if (!it) return;
+        it.style.transition = 'none';
+        it.style.transform = 'translateY(' + y + 'px)';
+        dlg.style.setProperty('--fade', String(Math.max(0, 1 - Math.abs(y) / 400)));
+      }
+      function settle(back) {
+        var it = item();
+        if (it) { it.style.transition = ''; it.style.transform = back ? '' : it.style.transform; }
+        dlg.style.removeProperty('--fade');
+      }
+      function dismiss(dir) {
+        var it = item();
+        if (!it || reduced()) { dlg.close(); return; }
+        it.style.transition = 'transform .2s ease-in, opacity .2s ease-in';
+        it.style.transform = 'translateY(' + (dir * window.innerHeight) + 'px)';
+        it.style.opacity = '0';
+        dlg.classList.add('closing');
+        setTimeout(function () { dlg.close(); }, 200);
+      }
+      stage.addEventListener('touchstart', function (e) {
+        if (e.touches.length > 1) { sx = null; return; }
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); axis = null; dy = 0;
+      }, { passive: true });
+      dlg.addEventListener('touchmove', function (e) {
+        // 背面のページを動かさない(動画のシークバー操作とピンチは邪魔しない)
+        if (e.touches.length === 1 && !(e.target.closest && e.target.closest('video'))) e.preventDefault();
+        if (sx == null || e.touches.length > 1) return;
+        var mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+        if (!axis && (Math.abs(mx) > 10 || Math.abs(my) > 10)) axis = Math.abs(my) > Math.abs(mx) ? 'y' : 'x';
+        if (axis === 'y') { dy = my; drag(dy); }
+      }, { passive: false });
       stage.addEventListener('touchend', function (e) {
         if (sx == null) return;
         var dx = e.changedTouches[0].clientX - sx; sx = null;
-        if (Math.abs(dx) > 50) viewer.go(dx < 0 ? 1 : -1);
+        if (axis === 'y') {
+          var fast = Math.abs(dy) / Math.max(1, Date.now() - st) > 0.5;
+          if (Math.abs(dy) > 90 || (fast && Math.abs(dy) > 30)) dismiss(dy < 0 ? -1 : 1);
+          else settle(true);
+        } else if (Math.abs(dx) > 50) viewer.go(dx < 0 ? 1 : -1);
+        axis = null;
       });
-      dlg.addEventListener('close', function () { stage.textContent = ''; });
+      stage.addEventListener('touchcancel', function () { sx = null; axis = null; settle(true); });
+      /* マウス/トラックパッドの縦スクロールでも閉じる */
+      var wheelSum = 0, wheelTimer = null;
+      dlg.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        if (dlg.classList.contains('closing')) return;
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        wheelSum += e.deltaY;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(function () { wheelSum = 0; }, 200);
+        if (Math.abs(wheelSum) > 60) { wheelSum = 0; dismiss(e.deltaY < 0 ? -1 : 1); }
+      }, { passive: false });
+      dlg.addEventListener('close', function () {
+        stage.textContent = '';
+        dlg.classList.remove('closing');
+        dlg.style.removeProperty('--fade');
+        // トラックパッドの慣性スクロールが閉じた直後のページに流れないよう、少し遅らせて解除
+        unlockTimer = setTimeout(function () { document.documentElement.classList.remove('viewer-open'); }, 350);
+      });
       viewer.go = function (d) {
         var n = viewer.index + d;
         if (n < 0 || n >= viewer.items.length) return;
@@ -362,6 +418,8 @@
     }
     viewer.items = items; viewer.title = title;
     viewer.show(index);
+    clearTimeout(unlockTimer);
+    document.documentElement.classList.add('viewer-open');
     viewer.dlg.showModal();
   }
 
