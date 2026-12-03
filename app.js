@@ -160,6 +160,7 @@
   function applyLang(next) {
     var a = takeAnchor();
     LANG = next;
+    track('lang', next);
     store('set', LANG_KEY, LANG);
     if (/[?&]lang=/.test(window.location.search) && window.history.replaceState) {
       var u = window.location.href.replace(/([?&])lang=[^&#]*&?/, '$1').replace(/[?&](#|$)/, '$1');
@@ -209,14 +210,16 @@
       var ch = document.getElementById('ch2'); /* 第1章(ch1 は「はじめに」) */
       if (!ch || ch.getBoundingClientRect().top > window.innerHeight / 2) return;
       stop();
+      track('lang-hint', 'shown');
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
       document.getElementById('langHintYes').focus();
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
     function stop() { done = true; window.removeEventListener('scroll', onScroll); }
     window.addEventListener('scroll', onScroll, { passive: true });
-    document.getElementById('langHintNo').addEventListener('click', close);
+    document.getElementById('langHintNo').addEventListener('click', function () { track('lang-hint', 'no'); close(); });
     document.getElementById('langHintYes').addEventListener('click', function () {
+      track('lang-hint', 'yes');
       close();
       switchLang('zh-HK');
     });
@@ -417,6 +420,7 @@
       };
     }
     viewer.items = items; viewer.title = title;
+    track('photo', title + ' #' + (index + 1));
     viewer.show(index);
     clearTimeout(unlockTimer);
     document.documentElement.classList.add('viewer-open');
@@ -472,6 +476,7 @@
       more.addEventListener('click', function () {
         rows.forEach(function (r) { r.hidden = false; });
         more.remove();
+        track('chat-more', chat.src || 'instagram');
       });
       box.appendChild(more);
     }
@@ -497,6 +502,11 @@
     it.panel.setAttribute('aria-hidden', open ? 'false' : 'true');
     it.panel.inert = !open;
     if (open && it.onOpen) it.onOpen();
+    if (open && !it.seen) {
+      it.seen = true;
+      var tc = window.TIMELINE[it.tl] || {};
+      track('tl', tc.date + ' ' + (tc.lock ? '(locked)' : tc.title));
+    }
     it.acc.parentNode.classList.toggle('is-open', open);
     if (instant) { void it.panel.offsetHeight; it.panel.classList.remove('instant'); }
   }
@@ -603,6 +613,7 @@
       i18n(applyAuto);
       sw.addEventListener('click', function () {
         autoOn = !autoOn;
+        track('auto', autoOn ? 'on' : 'off');
         store('set', AUTO_KEY, autoOn ? '1' : '0');
         manualClosed = null;
         applyAuto();
@@ -734,7 +745,7 @@
       inner.appendChild(content);
       panel.appendChild(inner);
 
-      var item = { acc: acc, head: head, panel: panel, idx: tlItems.length, year: tlYears.length - 1 };
+      var item = { acc: acc, head: head, panel: panel, idx: tlItems.length, year: tlYears.length - 1, tl: i };
       tlItems.push(item);
       if (chatLocked || encMedia) UNLOCK_HOOKS.push(function () {
         if (chatLocked) {
@@ -1072,6 +1083,7 @@
       ok.disabled = true;
       err.textContent = '';
       decryptSecret(input.value).then(function (P) {
+        track('secret', 'ok');
         passTrigger = null;
         close();
         /* 鍵のカードがあった場所に本文が浮かび上がる。ほかの読んだところはそのまま */
@@ -1087,6 +1099,7 @@
         if (refreshProgress) refreshProgress();
         Array.prototype.forEach.call(document.querySelectorAll('.secret-lock'), function (n) { n.remove(); });
       }, function (x) {
+        track('secret', x && x.message === 'nocrypto' ? 'nocrypto' : 'wrong');
         err.textContent = T(x && x.message === 'nocrypto' ? 'passNoCrypto' : 'passWrong');
         input.select();
       }).then(function () { busy = false; ok.disabled = false; });
@@ -1164,7 +1177,7 @@
     var hereCh = document.getElementById('hereCh');
     var hereSub = document.getElementById('hereSub');
     if (!document.getElementById('letterBody')) return;
-    var ticking = false;
+    var ticking = false, chSeen = {};
     function upd() {
       ticking = false;
       var body = document.getElementById('letterBody');
@@ -1179,6 +1192,7 @@
       for (var i = 0; i < chapterEls.length; i++) {
         if (chapterEls[i].getBoundingClientRect().top <= th) ci = i;
       }
+      if (ci >= 0 && !chSeen[ci]) { chSeen[ci] = true; track('chapter', window.LETTER.chapters[ci].id); }
       var chText = ci < 0 ? T('letter') : window.LETTER.chapters[ci].title;
       var subText = '';
       if (ci >= 0) {
@@ -1203,12 +1217,13 @@
   function setupNav() {
     var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
     var secs = links.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
-    var ticking = false;
+    var ticking = false, secSeen = {};
     function upd() {
       ticking = false;
       var y = window.pageYOffset + NAV_H + window.innerHeight * 0.3;
       var cur = -1;
       secs.forEach(function (s, i) { if (s && absTop(s) <= y) cur = i; });
+      if (cur >= 0 && !secSeen[cur]) { secSeen[cur] = true; track('section', links[cur].getAttribute('data-sec')); }
       links.forEach(function (a, i) {
         if (i === cur) a.classList.add('on'); else a.classList.remove('on');
       });
@@ -1240,7 +1255,7 @@
         }, function () {})
       : null;
     function send(event, detail) {
-      var o = { event: event, detail: detail == null ? '' : String(detail) };
+      var o = { event: event, detail: detail == null ? '' : String(detail), ui: LANG };
       for (var k in base) o[k] = base[k];
       var body = JSON.stringify(o);
       try {
@@ -1248,11 +1263,16 @@
       } catch (_) {}
       try { fetch(url, { method: 'POST', body: body, keepalive: true, mode: 'cors' }); } catch (_) {}
     }
-    var t0 = Date.now(), left = false;
+    var t0 = Date.now(), left = false, maxPct = 0;
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = h > 0 ? Math.round(window.pageYOffset / h * 100) : 100;
+      if (pct > maxPct) maxPct = pct;
+    }, { passive: true });
     if (ready) ready.then(function () { send('view'); }); else send('view');
     function leave() {
       if (left) return; left = true;
-      send('leave', Math.round((Date.now() - t0) / 1000) + 's');
+      send('leave', Math.round((Date.now() - t0) / 1000) + 's, max ' + maxPct + '%');
     }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') leave();
