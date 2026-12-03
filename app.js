@@ -1219,6 +1219,49 @@
     upd();
   }
 
+  /* ---------- アクセス記録 ---------- */
+  var track = (function () {
+    var url = window.CONFIG && window.CONFIG.trackUrl;
+    if (!url) return function () {};
+    function rid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+    var vid;
+    try { vid = localStorage.getItem('vid') || rid(); localStorage.setItem('vid', vid); } catch (_) { vid = 'nols'; }
+    var base = {
+      sid: rid(), vid: vid,
+      screen: screen.width + 'x' + screen.height + '@' + (window.devicePixelRatio || 1),
+      lang: navigator.language,
+      tz: (window.Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || '',
+      ref: document.referrer, path: location.pathname + location.search
+    };
+    var uad = navigator.userAgentData;
+    var ready = uad && uad.getHighEntropyValues
+      ? uad.getHighEntropyValues(['model', 'platformVersion']).then(function (h) {
+          base.model = h.model || ''; base.platform = (h.platform || '') + ' ' + (h.platformVersion || '');
+        }, function () {})
+      : null;
+    function send(event, detail) {
+      var o = { event: event, detail: detail == null ? '' : String(detail) };
+      for (var k in base) o[k] = base[k];
+      var body = JSON.stringify(o);
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return;
+      } catch (_) {}
+      try { fetch(url, { method: 'POST', body: body, keepalive: true, mode: 'cors' }); } catch (_) {}
+    }
+    var t0 = Date.now(), left = false;
+    if (ready) ready.then(function () { send('view'); }); else send('view');
+    function leave() {
+      if (left) return; left = true;
+      send('leave', Math.round((Date.now() - t0) / 1000) + 's');
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') leave();
+      else { left = false; t0 = Date.now(); send('back'); }
+    });
+    window.addEventListener('pagehide', leave);
+    return send;
+  })();
+
   /* ---------- DM + modal ---------- */
   function setupDM() {
     var root = document.getElementById('dmRoot');
@@ -1235,6 +1278,7 @@
       i18n(function () { bl.textContent = pickText(s.label); bd.textContent = pickText(s.desc); });
       b.addEventListener('click', function () {
         pendingUrl = s.url;
+        track('dm', s.id);
         trigger = b;
         if (typeof dlg.showModal === 'function') {
           dlg.showModal();
@@ -1253,7 +1297,7 @@
     openBtn.addEventListener('click', function () {
       var u = pendingUrl;
       close();
-      if (u) window.open(u, '_blank', 'noopener');
+      if (u) { track('dm-open', u); window.open(u, '_blank', 'noopener'); }
     });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
     dlg.addEventListener('close', function () {
