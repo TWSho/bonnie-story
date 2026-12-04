@@ -658,7 +658,9 @@ window.TIMELINE = [
     "title": "翔が自宅でVPN設置",
     "summary": "",
     "detail": {
-      "body": []
+      "body": [
+        "VPNで日本からiPhone16Pro購入する"
+      ]
     }
   },
   {
