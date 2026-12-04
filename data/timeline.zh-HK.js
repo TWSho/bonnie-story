@@ -255,6 +255,14 @@ window.TIMELINE_ZH = {
       "用 VPN 從日本買 iPhone 16 Pro"
     ]
   },
+  "t89": {
+    "title": "Bonnie 生日",
+    "body": [
+      "因為身處異地，用 FaceTime 慶祝",
+      "送了 gelato pique 小熊款",
+      "翔幫 Bonnie 出了部分 iPhone 16 Pro 的錢"
+    ]
+  },
   "t91": {
     "title": "異地的錯開，卻仍然「會一直在你身邊」",
     "body": [
@@ -273,6 +281,13 @@ window.TIMELINE_ZH = {
   "t180": { "title": "聖誕節，翔親手做的意粉" },
   "t302": { "title": "翔胖了 6 公斤" },
   "t98": { "title": "和妹妹開車去茨城" },
+  "t99": {
+    "title": "翔生日",
+    "body": [
+      "在家自己做炙燒肉壽司",
+      "送了 Soundbar"
+    ]
+  },
   "t100": { "title": "翔去高雄（異地約一個月，2/11 回到日本）" },
   "t103": { "title": "相隔約一個月再見（Bonnie 剛和家人從釜山旅行回來）" },
   "t104": { "title": "龍泉寺溫泉" },

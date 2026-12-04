@@ -666,10 +666,15 @@ window.TIMELINE = [
   {
     "id": "t89",
     "date": "2024.10.06",
-    "title": "",
+    "title": "ボボ誕生日",
     "summary": "",
-    "lock": true,
-    "detail": {}
+    "detail": {
+      "body": [
+        "遠距離のためFaceTime",
+        "熊ジェラピケプレゼント",
+        "ボボのiPhone16Proに翔が一部負担"
+      ]
+    }
   },
   {
     "id": "t91",
@@ -742,10 +747,14 @@ window.TIMELINE = [
   {
     "id": "t99",
     "date": "2025.01.09",
-    "title": "",
+    "title": "翔誕生日",
     "summary": "",
-    "lock": true,
-    "detail": {}
+    "detail": {
+      "body": [
+        "家で肉寿司炙り作り",
+        "サウンドバープレゼント"
+      ]
+    }
   },
   {
     "id": "t100",
