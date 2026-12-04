@@ -17,27 +17,27 @@ window.PHOTOS = {
   "t13": [
     {
       "type": "image",
-      "enc": "photo/enc/45727f27063c62985bde06d7.bin"
+      "enc": "photo/enc/cd0f1402088c7d0c96c60a60.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/e86b2ac19a6a844c1f33fdee.bin"
+      "enc": "photo/enc/32e8eadeae8ce1f4ae896efd.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/362d1b68c9f81e84006a8d83.bin"
+      "enc": "photo/enc/80da58426e0912212da8fddc.bin"
     },
     {
       "type": "video",
-      "enc": "photo/enc/5ed80702bd5284a7f23209d0.bin"
+      "enc": "photo/enc/55731cfc09f55f77053bcf76.bin"
     },
     {
       "type": "video",
-      "enc": "photo/enc/f3965f6371f767c9a1bf35ef.bin"
+      "enc": "photo/enc/c2263a5cbfdf35893c784027.bin"
     },
     {
       "type": "video",
-      "enc": "photo/enc/83d954f137e974307e72b0bd.bin"
+      "enc": "photo/enc/dbba44f65553abf87ea9e505.bin"
     }
   ],
   "t42": [
@@ -345,15 +345,15 @@ window.PHOTOS = {
   "t46": [
     {
       "type": "image",
-      "enc": "photo/enc/9abe58a937c1b732b2ade13d.bin"
+      "enc": "photo/enc/3e0a25f49a17534e6ef64e4a.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/bd2186e7da37e3d02f60ec47.bin"
+      "enc": "photo/enc/4141f4f5196eabe01fa0fe3b.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/19e9fe361f3d2003cf7e8788.bin"
+      "enc": "photo/enc/d8ccd8ecce2d389740d37743.bin"
     }
   ],
   "t49": [
@@ -757,11 +757,15 @@ window.PHOTOS = {
   "t64": [
     {
       "type": "image",
-      "enc": "photo/enc/12d0db086d7760a9171b7e12.bin"
+      "enc": "photo/enc/fcedc3054d08771aa0157c99.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/f8d9f358970048366c2b5650.bin"
+      "enc": "photo/enc/3c9ec04e8efffaa330308fe7.bin"
+    },
+    {
+      "type": "image",
+      "enc": "photo/enc/3b9adf0f222284c94086960b.bin"
     }
   ],
   "t76": [
@@ -840,7 +844,7 @@ window.PHOTOS = {
   "t89": [
     {
       "type": "video",
-      "enc": "photo/enc/b83eb04199737156eb93e968.bin"
+      "enc": "photo/enc/c2199d50e019219b72c35dc8.bin"
     }
   ],
   "t302": [
@@ -931,23 +935,27 @@ window.PHOTOS = {
   "t99": [
     {
       "type": "image",
-      "enc": "photo/enc/02b338ef17dc3ec47f2605de.bin"
+      "enc": "photo/enc/ddc567e369456750d5579c52.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/2b2f93c833c1dda44980e19e.bin"
+      "enc": "photo/enc/8b38b176c0ddb8a9478733aa.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/40effed6f337d440326dd6db.bin"
+      "enc": "photo/enc/eebd6f3eaf715355f9ee7232.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/33a543755afea0e919c295aa.bin"
+      "enc": "photo/enc/06b28777bb589b8a395a30b7.bin"
     },
     {
       "type": "image",
-      "enc": "photo/enc/3cea465390c84a7df24c7051.bin"
+      "enc": "photo/enc/adfdb5947794923f184770ee.bin"
+    },
+    {
+      "type": "image",
+      "enc": "photo/enc/2683c168c034b647eaac3b77.bin"
     }
   ],
   "t100": [
@@ -1090,7 +1098,7 @@ window.PHOTOS = {
     {
       "type": "video",
       "src": "photo/web/2025_copy_23C7DDD3-B61A-4E42-AFC5-D18D08A3900B.mp4",
-      "taken": "2025-12-15 10:54"
+      "taken": "2026-12-03 09:40"
     }
   ],
   "t117": [
@@ -1121,11 +1129,6 @@ window.PHOTOS = {
     }
   ],
   "t194": [
-    {
-      "type": "video",
-      "src": "photo/web/2026_IMG_2089.mp4",
-      "taken": "2026-05-22 07:23"
-    },
     {
       "type": "video",
       "src": "photo/web/2026_7427B9C4-ED69-4225-BA54-1A55D3B8BA90.mp4",
@@ -1165,6 +1168,11 @@ window.PHOTOS = {
       "type": "image",
       "src": "photo/web/2026_IMG_9916.jpg",
       "taken": "2026-05-25 00:59"
+    },
+    {
+      "type": "video",
+      "src": "photo/web/2026_IMG_2089.mp4",
+      "taken": "2026-12-03 09:53"
     }
   ],
   "t183": [
