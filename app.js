@@ -34,7 +34,7 @@
       more: function (n) { return 'つづきを読む(あと' + n + '件)'; },
       yearsAria: '年', nextYear: function (y) { return y + '年へ'; },
       tocAria: '手紙の目次', toc: '目次', letter: '手紙',
-      langBtn: '言語切り替え', langAria: '言語切り替え(手紙は日本語、ほかは中文に)',
+      langBtn: '言語切替', langAria: '言語切替(手紙は日本語、ほかは中文に)',
       lockTitle: 'ふたりだけの話', lockLead: '合言葉を入れると読めます', lockBtn: '合言葉を入れる',
       passTitle: '合言葉を入れてください', passHint: 'ヒント：初めて代々木餃子を食べた日＋豚の名前ローマ字4文字（例：20240109abcd）',
       passLabel: '合言葉', passOpen: '開く', passWrong: '合言葉が違います',
@@ -110,6 +110,11 @@
     if (hc) hc.parentNode.lang = htmlLang(letterLang());
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) {
       n.textContent = T(n.getAttribute('data-i18n'));
+    });
+    /* 手紙まわりの見出しは手紙と同じ言語にする */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-letter]'), function (n) {
+      n.textContent = TL(n.getAttribute('data-i18n-letter'));
+      n.lang = htmlLang(letterLang());
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) {
       n.setAttribute('aria-label', T(n.getAttribute('data-i18n-aria')));
@@ -829,6 +834,21 @@
     root.textContent = '';
     chapterEls = [];
     function k(n, key) { n.setAttribute('data-k', 'lt-' + key); return n; }
+
+    /* 翻訳についての説明と、もう一方の言語でも読めることの案内(中文→日本語の順) */
+    var zhLetter = letterLang() === 'zh-HK';
+    var note = k(el('div', 'letter-note'), 'note');
+    var nz = el('p', null, zhLetter
+      ? '原稿用日文寫成，翻譯成繁體中文後再修飾了表達。按右上角的「言語切替」按鈕，可以改用日文閱讀這封信。'
+      : '原稿用日文寫成，翻譯成繁體中文後再修飾了表達。按右上角的「切換語言」按鈕，可以改回繁體中文閱讀這封信。');
+    nz.lang = 'zh-Hant-HK';
+    var nj = el('p', null, zhLetter
+      ? '原稿は日本語で書き、繁体字に翻訳してから表現を添削しました。右上の「言語切替」で、手紙を日本語で読めます。'
+      : '原稿は日本語で書き、繁体字に翻訳してから表現を添削しました。右上の「切換語言」で、手紙を繁体字に戻せます。');
+    nj.lang = 'ja';
+    note.appendChild(nz);
+    note.appendChild(nj);
+    root.appendChild(note);
 
     var toc = el('nav', 'toc');
     toc.setAttribute('aria-label', TL('tocAria'));
