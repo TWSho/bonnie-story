@@ -19,11 +19,10 @@
     return null;
   }
   /* ---------- 言語(日本語 / 香港繁體中文) ---------- */
-  var LANG_KEY = 'bobo.lang.v1';
   var STR = {
     ja: {
-      pageTitle: 'ボボへのメッセージ', navAria: 'ページ内移動', navTimeline: 'タイムライン', navLetter: '手紙', navDm: 'DM',
-      hereAria: 'いま読んでいるところ(タップで目次へ)', heroTitle: 'ボボ', heroLead: 'たくさんの思い出を、ありがとう', heroNext: 'タイムラインへ',
+      pageTitle: 'ボボへのメッセージ', navAria: 'ページ内移動', navTimeline: '思い出', navLetter: '手紙', navDm: 'DM',
+      hereAria: 'いま読んでいるところ(タップで目次へ)', heroTitle: 'ボボ', heroLead: 'たくさんの思い出を、ありがとう', heroNext: '手紙へ',
       tlLeadBase: '出会いから、いままで。', tlLeadAuto: '画面の真ん中まで来ると、自動で開きます。', tlLeadTap: 'タップすると詳しく読めます。',
       autoLabel: '自動で開く', dmLead: '二人のやり取りを見返せるページです。', footer: '翔より',
       vpnTitle: '開く前に確認です', vpnBody: 'このページはVPNに接続した端末でのみ開けます。VPNに接続していますか?',
@@ -35,15 +34,15 @@
       more: function (n) { return 'つづきを読む(あと' + n + '件)'; },
       yearsAria: '年', nextYear: function (y) { return y + '年へ'; },
       tocAria: '手紙の目次', toc: '目次', letter: '手紙',
-      langBtn: '中文', langAria: '中文(香港)で表示',
+      langBtn: '言語切り替え', langAria: '言語切り替え(手紙は日本語、ほかは中文に)',
       lockTitle: 'ふたりだけの話', lockLead: '合言葉を入れると読めます', lockBtn: '合言葉を入れる',
       passTitle: '合言葉を入れてください', passHint: 'ヒント：初めて代々木餃子を食べた日＋豚の名前ローマ字4文字（例：20240109abcd）',
       passLabel: '合言葉', passOpen: '開く', passWrong: '合言葉が違います',
       passNoCrypto: 'このブラウザでは開けません。https のアドレスで開いてください。'
     },
     'zh-HK': {
-      pageTitle: '給 Bonnie 的訊息', navAria: '頁內導覽', navTimeline: '時間線', navLetter: '信', navDm: 'DM',
-      hereAria: '目前閱讀的位置（輕按返回目錄）', heroTitle: 'Bonnie', heroLead: '謝謝妳給了我這麼多回憶', heroNext: '前往時間線',
+      pageTitle: '給 Bonnie 的訊息', navAria: '頁內導覽', navTimeline: '回憶', navLetter: '信', navDm: 'DM',
+      hereAria: '目前閱讀的位置（輕按返回目錄）', heroTitle: 'Bonnie', heroLead: '謝謝妳給了我這麼多回憶', heroNext: '前往信',
       tlLeadBase: '從相遇到現在。', tlLeadAuto: '捲動到畫面中間時會自動展開。', tlLeadTap: '輕按即可查看詳情。',
       autoLabel: '自動展開', dmLead: '在這裏可以重溫我們之間的對話。', footer: '翔',
       vpnTitle: '開啟前請先確認', vpnBody: '這個頁面只能在已連接 VPN 的裝置上開啟。妳已經連接 VPN 了嗎？',
@@ -55,32 +54,25 @@
       more: function (n) { return '繼續閱讀（還有 ' + n + ' 則）'; },
       yearsAria: '年份', nextYear: function (y) { return '前往 ' + y + ' 年'; },
       tocAria: '信的目錄', toc: '目錄', letter: '信',
-      langBtn: '日本語', langAria: '日本語で表示',
+      langBtn: '切換語言', langAria: '切換語言（信改為中文，其他改為日文）',
       lockTitle: '只屬於我們的話', lockLead: '輸入暗號就可以閱讀', lockBtn: '輸入暗號',
       passTitle: '請輸入暗號', passHint: '提示：第一次吃代々木餃子的日子＋豬的名字4個羅馬字母（例：20240109abcd）',
       passLabel: '暗號', passOpen: '開啟', passWrong: '暗號不正確',
       passNoCrypto: '此瀏覽器無法開啟，請用 https 的網址開啟。'
     }
   };
+  /* 開くたびに既定(手紙は繁体字、ほかは日本語)。?lang=zh のときだけ反転した状態で開く */
   function pickLang() {
     var q = /[?&]lang=([^&#]+)/.exec(window.location.search);
-    if (q) {
-      var v = decodeURIComponent(q[1]).toLowerCase();
-      if (v.indexOf('zh') === 0) return 'zh-HK';
-      if (v === 'ja') return 'ja';
-    }
-    var saved = store('get', LANG_KEY);
-    if (STR[saved]) return saved;
-    var navs = navigator.languages || [navigator.language || ''];
-    for (var i = 0; i < navs.length; i++) {
-      var n = String(navs[i]).toLowerCase();
-      if (n.indexOf('ja') === 0) return 'ja';
-      if (n.indexOf('zh') === 0) return 'zh-HK';
-    }
+    if (q && decodeURIComponent(q[1]).toLowerCase().indexOf('zh') === 0) return 'zh-HK';
     return 'ja';
   }
   var LANG = pickLang();
   function T(k) { var v = STR[LANG][k]; return v != null ? v : STR.ja[k]; }
+  /* 手紙だけはほかと逆の言語で表示する(既定は手紙＝繁体字、ほか＝日本語) */
+  function letterLang() { return LANG === 'ja' ? 'zh-HK' : 'ja'; }
+  function TL(k) { var v = STR[letterLang()][k]; return v != null ? v : STR.ja[k]; }
+  function htmlLang(lg) { return lg === 'ja' ? 'ja' : 'zh-Hant-HK'; }
   function pickText(v) { return v && typeof v === 'object' ? (v[LANG] || v.ja) : v; }
 
   /* 言語で変わる表示はすべて登録しておき、切り替え時にその場で書き換える(再読み込みしない) */
@@ -91,7 +83,7 @@
   var BASE_TL = window.TIMELINE, BASE_LETTER = window.LETTER;
   function localizeData() {
     window.TIMELINE = BASE_TL;
-    window.LETTER = BASE_LETTER;
+    window.LETTER = letterLang() === 'ja' ? BASE_LETTER : (window.LETTER_ZH || BASE_LETTER);
     if (LANG === 'ja') return;
     var zt = window.TIMELINE_ZH || {};
     if (window.TIMELINE) {
@@ -109,10 +101,13 @@
         return o;
       });
     }
-    if (window.LETTER_ZH) window.LETTER = window.LETTER_ZH;
   }
   function applyStatic() {
-    document.documentElement.lang = LANG === 'ja' ? 'ja' : 'zh-Hant-HK';
+    document.documentElement.lang = htmlLang(LANG);
+    var lr = document.getElementById('letterRoot');
+    if (lr) lr.lang = htmlLang(letterLang());
+    var hc = document.getElementById('hereCh');
+    if (hc) hc.parentNode.lang = htmlLang(letterLang());
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) {
       n.textContent = T(n.getAttribute('data-i18n'));
     });
@@ -123,7 +118,7 @@
     if (b) {
       b.textContent = T('langBtn');
       b.setAttribute('aria-label', T('langAria'));
-      b.lang = LANG === 'ja' ? 'zh-Hant-HK' : 'ja';
+      b.lang = htmlLang(LANG);
     }
   }
 
@@ -161,7 +156,6 @@
     var a = takeAnchor();
     LANG = next;
     track('lang', next);
-    store('set', LANG_KEY, LANG);
     if (/[?&]lang=/.test(window.location.search) && window.history.replaceState) {
       var u = window.location.href.replace(/([?&])lang=[^&#]*&?/, '$1').replace(/[?&](#|$)/, '$1');
       window.history.replaceState(window.history.state, '', u);
@@ -193,37 +187,6 @@
       de.classList.add('lang-in');
       setTimeout(function () { de.classList.remove('lang-in'); swapping = false; }, 380);
     }, 170);
-  }
-
-  /* 手紙は中文で読むのがおすすめ。日本語で開いた人にだけ、第一章が画面の真ん中に来たとき切り替えを勧める(開くたびに一度) */
-  function setupLangHint() {
-    var dlg = document.getElementById('langDialog');
-    if (!dlg || LANG !== 'ja') return;
-    var ticking = false, done = false;
-    function close() {
-      if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
-    }
-    function check() {
-      ticking = false;
-      if (done) return;
-      if (LANG !== 'ja') { stop(); return; } /* 自分で切り替えた人には出さない */
-      var ch = document.getElementById('ch2'); /* 第1章(ch1 は「はじめに」) */
-      if (!ch || ch.getBoundingClientRect().top > window.innerHeight / 2) return;
-      stop();
-      track('lang-hint', 'shown');
-      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-      document.getElementById('langHintYes').focus();
-    }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
-    function stop() { done = true; window.removeEventListener('scroll', onScroll); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    document.getElementById('langHintNo').addEventListener('click', function () { track('lang-hint', 'no'); close(); });
-    document.getElementById('langHintYes').addEventListener('click', function () {
-      track('lang-hint', 'yes');
-      close();
-      switchLang('zh-HK');
-    });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
   }
 
   function reduced() {
@@ -868,8 +831,8 @@
     function k(n, key) { n.setAttribute('data-k', 'lt-' + key); return n; }
 
     var toc = el('nav', 'toc');
-    toc.setAttribute('aria-label', T('tocAria'));
-    toc.appendChild(el('b', null, T('toc')));
+    toc.setAttribute('aria-label', TL('tocAria'));
+    toc.appendChild(el('b', null, TL('toc')));
     var ol = el('ol');
     L.chapters.forEach(function (ch) {
       var li = k(el('li'), 'toc-' + ch.id);
@@ -896,7 +859,7 @@
           sec.appendChild(ul);
         }
         /* 合言葉で開くまでは鍵のカード。開いたあとは本文(group)になる */
-        else if (b.t === 'secret') sec.appendChild(rv(k(lockCard(), bk)));
+        else if (b.t === 'secret') sec.appendChild(rv(k(lockCard(true), bk)));
         else if (b.t === 'group') addBlocks(sec.appendChild(el('div', 'secret-open')), b.blocks || [], bk + 's');
       });
     }
@@ -950,12 +913,13 @@
     svg.appendChild(p);
     return svg;
   }
-  function lockCard() {
+  function lockCard(inLetter) {
+    var S = inLetter ? TL : T;
     var c = el('div', 'secret-lock');
     c.appendChild(lockIcon('lk-ic'));
-    c.appendChild(el('p', 'lk-t', T('lockTitle')));
-    c.appendChild(el('p', 'lk-s', T('lockLead')));
-    var b = el('button', 'btn btn-main lk-btn', T('lockBtn'));
+    c.appendChild(el('p', 'lk-t', S('lockTitle')));
+    c.appendChild(el('p', 'lk-s', S('lockLead')));
+    var b = el('button', 'btn btn-main lk-btn', S('lockBtn'));
     b.type = 'button';
     b.addEventListener('click', function () { openPass(b); });
     c.appendChild(b);
@@ -1163,7 +1127,7 @@
       hero.appendChild(period);
     }
     var next = el('a', 'hero-next');
-    next.href = '#timeline';
+    next.href = '#letter';
     next.appendChild(el('span', null));
     i18n(function () { next.setAttribute('aria-label', T('heroNext')); });
     hero.appendChild(next);
@@ -1193,7 +1157,7 @@
         if (chapterEls[i].getBoundingClientRect().top <= th) ci = i;
       }
       if (ci >= 0 && !chSeen[ci]) { chSeen[ci] = true; track('chapter', window.LETTER.chapters[ci].id); }
-      var chText = ci < 0 ? T('letter') : window.LETTER.chapters[ci].title;
+      var chText = ci < 0 ? TL('letter') : window.LETTER.chapters[ci].title;
       var subText = '';
       if (ci >= 0) {
         Array.prototype.forEach.call(chapterEls[ci].querySelectorAll('h4'), function (h) {
@@ -1345,7 +1309,6 @@
   localizeData();
   i18n(applyStatic);
   setupLang();
-  setupLangHint();
   renderTimeline();
   setupYears();
   setupHero();
