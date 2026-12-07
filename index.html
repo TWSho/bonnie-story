@@ -10,8 +10,8 @@
 </head>
 <body>
 <nav class="nav" aria-label="ページ内移動" data-i18n-aria="navAria">
-  <a href="#timeline" data-sec="timeline" data-i18n="navTimeline">タイムライン</a>
   <a href="#letter" data-sec="letter" data-i18n="navLetter">手紙</a>
+  <a href="#timeline" data-sec="timeline" data-i18n="navTimeline">タイムライン</a>
   <a href="#dm" data-sec="dm" data-i18n="navDm">DM</a>
   <button type="button" class="nav-lang" id="langToggle"></button>
 </nav>
@@ -28,6 +28,11 @@
 </header>
 
 <main>
+  <section id="letter" class="sec">
+    <h2 class="sec-title" data-i18n="navLetter">手紙</h2>
+    <div id="letterRoot" class="letter"></div>
+  </section>
+
   <section id="timeline" class="sec">
     <h2 class="sec-title" data-i18n="navTimeline">タイムライン</h2>
     <div class="tl-bar">
@@ -38,11 +43,6 @@
       </button>
     </div>
     <div id="timelineRoot"></div>
-  </section>
-
-  <section id="letter" class="sec">
-    <h2 class="sec-title" data-i18n="navLetter">手紙</h2>
-    <div id="letterRoot" class="letter"></div>
   </section>
 
   <section id="dm" class="sec">
