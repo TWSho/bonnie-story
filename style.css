@@ -8,15 +8,28 @@
   --deco:#c99aa8; --deco-text:#8c5e6c; --deco-soft:#f8eaee;
   --letter-bg:#fbf0f0;
   --bar-bg:rgba(253,248,247,.78);
-  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
-  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"PingFang HK",sans-serif;
+  --serif:"Bobo Serif JP","Bobo Serif HK",serif;
   --nav-h:48px;
   --here-h:36px;
 }
-/* 香港繁體中文のときは中文フォントを優先(日本語の字形で表示しない) */
-:root:lang(zh){
-  --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Noto Sans TC","Microsoft JhengHei",sans-serif;
-  --serif:"Songti TC","Noto Serif HK","Noto Serif TC","PMingLiU","PingFang HK",serif;
+/* 明朝は端末に頼らず同梱の Noto Serif JP / HK(サイトで使う字だけに絞ったもの)。
+   同じデザインの書体なので、日本語と繁体字が混ざっても字形がそろい、欠ける字はもう一方で補う */
+@font-face{font-family:"Bobo Serif JP";src:url(fonts/notoserif-jp-400.woff2) format("woff2");font-weight:100 450;font-display:swap}
+@font-face{font-family:"Bobo Serif JP";src:url(fonts/notoserif-jp-500.woff2) format("woff2");font-weight:451 900;font-display:swap}
+@font-face{font-family:"Bobo Serif HK";src:url(fonts/notoserif-hk-400.woff2) format("woff2");font-weight:100 450;font-display:swap}
+@font-face{font-family:"Bobo Serif HK";src:url(fonts/notoserif-hk-500.woff2) format("woff2");font-weight:451 900;font-display:swap}
+/* 言語はページ全体だけでなく要素ごとに切り替わる(手紙は繁体字、ほかは日本語など)。
+   lang の付いた要素ごとにその言語の書体を優先する。ここで font-family を指定し直さないと親の書体を引き継いでしまう */
+[lang|=ja]{
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"PingFang HK",sans-serif;
+  --serif:"Bobo Serif JP","Bobo Serif HK",serif;
+  font-family:var(--sans);
+}
+[lang|=zh]{
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Noto Sans TC","Microsoft JhengHei","Hiragino Sans",sans-serif;
+  --serif:"Bobo Serif HK","Bobo Serif JP",serif;
+  font-family:var(--sans);
 }
 .nav-lang:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
 *{box-sizing:border-box}
